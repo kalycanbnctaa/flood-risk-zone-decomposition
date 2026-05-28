@@ -1,0 +1,3 @@
+algorithm,n_units,n_zones,recursion_depth,granularity_threshold,runtime_ms,peak_memory_kb,mean_within_zone_var,hierarchy_quality
+Decrease and Conquer (Variable-Size),10000,8,7,50,2.039300001342781,480.6767578125,0.0009624970049450017,1.0
+"Brute Force (Uniform Grid, k=5)",10000,5,0,0,0.25779999850783497,235.4541015625,0.0017595334412910924,1.0
