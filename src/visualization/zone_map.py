@@ -56,7 +56,7 @@ class ZoneMapPlotter:
     def plot_risk_heatmap(
         self,
         risk_df: pd.DataFrame,
-        title: str = "Composite Flood Risk Index — Jakarta Metropolitan Area",
+        title: str = "Composite Flood Risk Index : Jakarta Metropolitan Area",
         fname: str = "risk_heatmap.png",
     ) -> str:
         grid = self._to_grid(risk_df, "risk_score")
@@ -112,7 +112,7 @@ class ZoneMapPlotter:
 
         if title is None:
             title = (
-                f"Flood Risk Zone Map — Decrease and Conquer "
+                f"Flood Risk Zone Map : Decrease and Conquer "
                 f"({k} zones, g={result.granularity_threshold})"
             )
 

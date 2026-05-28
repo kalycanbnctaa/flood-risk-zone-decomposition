@@ -18,7 +18,7 @@ from src.visualization.charts import ResultChartPlotter
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Flood Risk Zone Decomposition — IF2211 Stima"
+        description="Flood Risk Zone Decomposition — IF2211 Strategi Algoritma"
     )
     parser.add_argument(
         "--experiment", "-e",
@@ -67,13 +67,13 @@ def main() -> None:
     os.makedirs(FIGURES_DIR, exist_ok=True)
     os.makedirs(RESULTS_DIR, exist_ok=True)
 
-    banner("Flood Risk Zone Decomposition — Kalyca N. B. Manullang")
+    banner("Flood Risk Zone Decomposition — Kalyca Nathania B. Manullang")
     print(f"  Experiment  : {args.experiment}")
     print(f"  Granularity : g = {args.granularity}")
     print(f"  Random seed : {args.seed}")
     print(f"  Quick mode  : {args.quick}")
 
-    banner("Step 1 — Generating Jakarta Grid Dataset")
+    banner("Step 1 : Generating Jakarta Grid Dataset")
 
     grid_size = 30 if args.quick else 100
     cfg       = GridConfig(
@@ -96,7 +96,7 @@ def main() -> None:
     raw_df.to_csv(os.path.join(RESULTS_DIR, "jakarta_grid_raw.csv"), index=False)
     step("Saved: output/results/jakarta_grid_raw.csv")
 
-    banner("Step 2 — Computing Composite Flood Risk Index")
+    banner("Step 2 : Computing Composite Flood Risk Index")
 
     calc    = FloodRiskCalculator(weights=RiskWeights())
     risk_df = calc.fit_transform(raw_df)
@@ -105,7 +105,7 @@ def main() -> None:
     risk_df.to_csv(os.path.join(RESULTS_DIR, "jakarta_risk_scores.csv"), index=False)
     step("Saved: output/results/jakarta_risk_scores.csv")
 
-    banner("Step 3 — Generating Risk Maps")
+    banner("Step 3 : Generating Risk Maps")
 
     plotter = ZoneMapPlotter(
         output_dir=FIGURES_DIR,
@@ -122,7 +122,7 @@ def main() -> None:
     p = plotter.plot_risk_heatmap(risk_df)
     step(f"Saved: {p}")
 
-    banner("Step 4 — Decrease and Conquer Decomposition")
+    banner("Step 4 : Decrease and Conquer Decomposition")
 
     dc     = DecreaseAndConquerDecomposer(granularity=args.granularity)
     result = dc.decompose(risk_df)
@@ -154,7 +154,7 @@ def main() -> None:
     run_head2head   = run_all or args.experiment == "head2head"
 
     if run_scalability:
-        banner("Experiment A — Scalability")
+        banner("Experiment A : Scalability")
         sizes = (100, 500, 1000, 2000) if args.quick else \
                 (100, 500, 1000, 2000, 5000, 10000)
         step(f"Generating size variants: {sizes}")
@@ -181,7 +181,7 @@ def main() -> None:
         step(f"Saved: {p}")
 
     if run_granularity:
-        banner("Experiment B — Granularity Sweep")
+        banner("Experiment B : Granularity Sweep")
         granularities = [5, 10, 25, 50, 100, 200] if args.quick else \
                         [5, 10, 25, 50, 75, 100, 150, 200, 300, 500]
         step(f"Granularities: {granularities}")
@@ -191,7 +191,7 @@ def main() -> None:
         step(f"Saved: {p}")
 
     if run_weights:
-        banner("Experiment C — Weight Sensitivity")
+        banner("Experiment C : Weight Sensitivity")
         weight_df = evaluator.experiment_weight_sensitivity(
             raw_df, granularity=args.granularity
         )
@@ -201,7 +201,7 @@ def main() -> None:
         step(f"Saved: {p}")
 
     if run_head2head:
-        banner("Experiment D — Head-to-Head: D&C vs. Brute Force")
+        banner("Experiment D : Head-to-Head: D&C vs. Brute Force")
         result_dc, result_bf = evaluator.experiment_head_to_head(
             risk_df, granularity=args.granularity
         )

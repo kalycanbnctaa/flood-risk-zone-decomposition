@@ -165,7 +165,7 @@ class FloodRiskCalculator:
         result = self.transform(df)
         rs = result["risk_score"]
         print("\n" + "=" * 55)
-        print("  FLOOD RISK INDEX — SUMMARY STATISTICS")
+        print("  FLOOD RISK INDEX : SUMMARY STATISTICS")
         print("=" * 55)
         print(f"  Spatial units   : {len(rs):,}")
         print(f"  Min risk score  : {rs.min():.4f}")

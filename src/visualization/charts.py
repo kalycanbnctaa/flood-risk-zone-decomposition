@@ -177,7 +177,7 @@ class ResultChartPlotter:
             "Fig. Peak heap memory consumption (measured via tracemalloc) for both "
             "algorithms across increasing grid sizes.  D&C incurs higher memory "
             "overhead than the single-pass Brute Force baseline due to maintaining "
-            "index arrays and threshold state across multiple recursion steps — "
+            "index arrays and threshold state across multiple recursion steps, "
             "an inherent trade-off of its adaptive, parameter-free zone determination."
         )
 

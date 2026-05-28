@@ -1,9 +1,9 @@
 # Flood Risk Zone Decomposition
 ### A Decrease and Conquer Framework for Adaptive Flood Risk Zone Decomposition in Indonesian Urban Disaster Management
 
-**Kalyca Nathania Benedicta Manullang — 13524071**  
+**Kalyca Nathania Benedicta Manullang, NIM 13524071**  
 Makalah IF2211 Strategi Algoritma, Semester II Tahun 2025/2026  
-Program Studi Teknik Informatika, STEI — Institut Teknologi Bandung
+Program Studi Teknik Informatika, STEI, Institut Teknologi Bandung
 
 ---
 
@@ -11,7 +11,7 @@ Program Studi Teknik Informatika, STEI — Institut Teknologi Bandung
 
 This repository contains the complete Python implementation accompanying the paper *"A Decrease and Conquer Framework for Adaptive Flood Risk Zone Decomposition in Indonesian Urban Disaster Management"*.
 
-The framework applies the **variable-size Decrease and Conquer** paradigm to partition urban spatial domains into hierarchically ordered, risk-stratified flood early-warning zones — directly addressing a critical bottleneck in BNPB's disaster response operations.
+The framework applies the **variable-size Decrease and Conquer** paradigm to partition urban spatial domains into hierarchically ordered, risk-stratified flood early-warning zones, directly addressing a critical bottleneck in BNPB's disaster response operations.
 
 ---
 
