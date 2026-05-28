@@ -177,7 +177,7 @@ class ResultChartPlotter:
             "Fig. Peak heap memory consumption (measured via tracemalloc) for both "
             "algorithms across increasing grid sizes.  D&C incurs higher memory "
             "overhead than the single-pass Brute Force baseline due to maintaining "
-            "index arrays and threshold state across multiple recursion steps, "
+            "index arrays and threshold state across multiple recursion steps — "
             "an inherent trade-off of its adaptive, parameter-free zone determination."
         )
 
@@ -230,7 +230,7 @@ class ResultChartPlotter:
                     f"{val:.5f}",
                     ha="center", va="bottom", fontsize=9, fontweight="bold",
                 )
-            ax.set_title(label)
+            ax.set_title(label, fontsize=10, pad=10)
             ax.set_ylabel("Score")
 
             dc_better = (
@@ -244,9 +244,8 @@ class ResultChartPlotter:
                     fontsize=8.5, color=color, fontweight="bold")
 
         fig.suptitle(
-            f"Zone Quality Metrics: D&C (adaptive, k={dc_k}) vs. "
-            f"Brute Force (fixed, k={bf_k})",
-            fontsize=12, fontweight="bold",
+            f"Zone Quality Metrics: D&C (adaptive, k={dc_k}) vs. Brute Force (fixed, k={bf_k})",
+            fontsize=11, fontweight="bold", y=1.03,
         )
         self._caption(
             fig,
