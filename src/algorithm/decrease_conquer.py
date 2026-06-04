@@ -7,7 +7,6 @@ from typing import List, Optional
 import numpy as np
 import pandas as pd
 
-
 @dataclass
 class ZoneDecompositionResult:
     zone_df             : pd.DataFrame
@@ -81,7 +80,6 @@ class ZoneDecompositionResult:
             "hierarchy_quality"     : self.hierarchy_quality_score,
         }
 
-
 class DecreaseAndConquerDecomposer:
 
     def __init__(
@@ -107,69 +105,71 @@ class DecreaseAndConquerDecomposer:
         self._validate(df)
 
         tracemalloc.start()
-        t0 = time.perf_counter()
+        try:
+            t0 = time.perf_counter()
 
-        zone_labels    = np.zeros(len(df), dtype=int)
-        active_indices = np.arange(len(df))
-        risk_values    = df[self.risk_col].to_numpy(dtype=float)
+            zone_labels    = np.zeros(len(df), dtype=int)
+            active_indices = np.arange(len(df))
+            risk_values    = df[self.risk_col].to_numpy(dtype=float)
 
-        thresholds          : List[float] = []
-        zone_sizes          : List[int]   = []
-        zone_risk_means     : List[float] = []
-        zone_risk_variances : List[float] = []
-        depth               : int         = 0
-        zone_counter        : int         = 0
+            thresholds          : List[float] = []
+            zone_sizes          : List[int]   = []
+            zone_risk_means     : List[float] = []
+            zone_risk_variances : List[float] = []
+            depth               : int         = 0
+            zone_counter        : int         = 0
 
-        while len(active_indices) > self.granularity and depth < self.max_depth:
-            active_risks = risk_values[active_indices]
-            r_min = float(active_risks.min())
-            r_max = float(active_risks.max())
-            r_bar = float(active_risks.mean())
+            while len(active_indices) > self.granularity and depth < self.max_depth:
+                active_risks = risk_values[active_indices]
+                r_min = float(active_risks.min())
+                r_max = float(active_risks.max())
+                r_bar = float(active_risks.mean())
 
-            if np.isclose(r_max, r_min, atol=1e-10):
-                break
+                if np.isclose(r_max, r_min, atol=1e-10):
+                    break
 
-            tau = r_min + (r_max - r_min) * (r_bar - r_min) / (r_max - r_min)
+                tau = r_min + (r_max - r_min) * (r_bar - r_min) / (r_max - r_min)
 
-            min_deferred = max(1, int(self.min_zone_fraction * len(active_indices)))
-            sorted_risks = np.sort(active_risks)
-            n_deferred   = int(np.sum(active_risks < tau))
+                min_deferred = max(1, int(self.min_zone_fraction * len(active_indices)))
+                sorted_risks = np.sort(active_risks)
+                n_deferred   = int(np.sum(active_risks < tau))
 
-            if n_deferred < min_deferred:
-                idx = min(min_deferred, len(sorted_risks) - 1)
-                tau = float(sorted_risks[idx])
+                if n_deferred < min_deferred:
+                    idx = min(min_deferred, len(sorted_risks) - 1)
+                    tau = float(sorted_risks[idx])
 
-            thresholds.append(float(tau))
+                thresholds.append(float(tau))
 
-            deferred_mask    = active_risks < tau
-            retained_mask    = ~deferred_mask
-            deferred_indices = active_indices[deferred_mask]
-            retained_indices = active_indices[retained_mask]
+                deferred_mask    = active_risks < tau
+                retained_mask    = ~deferred_mask
+                deferred_indices = active_indices[deferred_mask]
+                retained_indices = active_indices[retained_mask]
 
-            if len(retained_indices) == 0 or len(deferred_indices) == 0:
-                break
+                if len(retained_indices) == 0 or len(deferred_indices) == 0:
+                    break
+
+                zone_counter += 1
+                zone_labels[deferred_indices] = zone_counter
+
+                deferred_risks = risk_values[deferred_indices]
+                zone_sizes.append(len(deferred_indices))
+                zone_risk_means.append(float(deferred_risks.mean()))
+                zone_risk_variances.append(float(deferred_risks.var()))
+
+                active_indices = retained_indices
+                depth         += 1
 
             zone_counter += 1
-            zone_labels[deferred_indices] = zone_counter
+            zone_labels[active_indices] = zone_counter
+            final_risks = risk_values[active_indices]
+            zone_sizes.append(len(active_indices))
+            zone_risk_means.append(float(final_risks.mean()))
+            zone_risk_variances.append(float(final_risks.var()))
 
-            deferred_risks = risk_values[deferred_indices]
-            zone_sizes.append(len(deferred_indices))
-            zone_risk_means.append(float(deferred_risks.mean()))
-            zone_risk_variances.append(float(deferred_risks.var()))
-
-            active_indices = retained_indices
-            depth         += 1
-
-        zone_counter += 1
-        zone_labels[active_indices] = zone_counter
-        final_risks = risk_values[active_indices]
-        zone_sizes.append(len(active_indices))
-        zone_risk_means.append(float(final_risks.mean()))
-        zone_risk_variances.append(float(final_risks.var()))
-
-        t1 = time.perf_counter()
-        _, peak_mem = tracemalloc.get_traced_memory()
-        tracemalloc.stop()
+            t1 = time.perf_counter()
+            _, peak_mem = tracemalloc.get_traced_memory()
+        finally:
+            tracemalloc.stop()
 
         total_zones   = zone_counter
         remapped      = total_zones - zone_labels + 1

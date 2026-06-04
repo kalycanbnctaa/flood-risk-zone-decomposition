@@ -8,7 +8,6 @@ import pandas as pd
 
 from .decrease_conquer import ZoneDecompositionResult
 
-
 class BruteForceDecomposer:
 
     DEFAULT_N_ZONES = 5
@@ -27,17 +26,19 @@ class BruteForceDecomposer:
         self._validate(df)
 
         tracemalloc.start()
-        t0 = time.perf_counter()
+        try:
+            t0 = time.perf_counter()
 
-        risk_values = df[self.risk_col].to_numpy(dtype=float)
-        edges       = np.linspace(0.0, 1.0, self.n_zones + 1)
-        raw_bins    = np.digitize(risk_values, edges[1:], right=False) + 1
-        raw_bins    = np.clip(raw_bins, 1, self.n_zones)
-        zone_labels = self.n_zones - raw_bins + 1
+            risk_values = df[self.risk_col].to_numpy(dtype=float)
+            edges       = np.linspace(0.0, 1.0, self.n_zones + 1)
+            raw_bins    = np.digitize(risk_values, edges[1:], right=False) + 1
+            raw_bins    = np.clip(raw_bins, 1, self.n_zones)
+            zone_labels = self.n_zones - raw_bins + 1
 
-        t1 = time.perf_counter()
-        _, peak_mem = tracemalloc.get_traced_memory()
-        tracemalloc.stop()
+            t1 = time.perf_counter()
+            _, peak_mem = tracemalloc.get_traced_memory()
+        finally:
+            tracemalloc.stop()
 
         zone_sizes          : List[int]   = []
         zone_risk_means     : List[float] = []
@@ -107,6 +108,9 @@ class BruteForceDecomposer:
             raise ValueError(f"Column '{self.risk_col}' not found.")
         if df.empty:
             raise ValueError("Input DataFrame is empty.")
+        scores = df[self.risk_col]
+        if (scores < 0).any() or (scores > 1).any():
+            raise ValueError("risk_score values must be in [0, 1].")
 
     def __repr__(self) -> str:
         return f"BruteForceDecomposer(n_zones={self.n_zones})"
